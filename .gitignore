@@ -1,0 +1,46 @@
+
+# Python cache
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Virtual environment
+.venv/
+venv/
+env/
+
+# Dataset - do not upload
+dataset/
+*.tar
+*.tar.gz
+*.zip
+
+# Trained models
+models/*.keras
+models/*.h5
+models/*.weights.h5
+
+# Generated outputs
+outputs/*.csv
+outputs/*.png
+outputs/*.jpg
+
+# Database files
+database/*.db
+database/*.sqlite
+database/*.sqlite3
+
+# Jupyter
+.ipynb_checkpoints/
+
+# IDE
+.vscode/
+.idea/
+
+# Environment variables and secrets
+.env
+.env.*
+
+# OS files
+.DS_Store
+Thumbs.db
