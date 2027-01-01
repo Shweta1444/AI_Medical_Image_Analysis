@@ -16,14 +16,19 @@ dataset/
 *.zip
 
 # Trained models
-models/*.keras
-models/*.h5
-models/*.weights.h5
+models/*
+!models/best_densenet.keras
+!models/best_cnn.keras
 
-# Generated outputs
-outputs/*.csv
-outputs/*.png
-outputs/*.jpg
+# Generated outputs - ignore everything by default
+outputs/*
+!outputs/cnn_training_history.csv
+!outputs/cnn_test_metrics.csv
+!outputs/cnn_thresholds.csv
+!outputs/cnn_confusion_matrices.csv
+!outputs/densenet_training_history.csv
+!outputs/densenet_test_metrics.csv
+!outputs/densenet_overall_metrics.csv
 
 # Database files
 database/*.db

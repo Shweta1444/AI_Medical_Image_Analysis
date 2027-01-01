@@ -1,0 +1,15 @@
+Disease,TN,FP,FN,TP
+Atelectasis,7504,2116,557,438
+Cardiomegaly,9661,654,245,55
+Effusion,7584,1794,484,753
+Infiltration,5862,2899,823,1031
+Mass,9055,1013,432,115
+Nodule,7232,2797,371,215
+Pneumonia,9869,605,119,22
+Pneumothorax,9271,857,260,227
+Consolidation,8609,1554,226,226
+Edema,9535,859,142,79
+Emphysema,10129,252,193,41
+Fibrosis,9695,754,134,32
+Pleural_Thickening,9696,577,281,61
+Hernia,10374,206,32,3
