@@ -1,0 +1,159 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>AI Chest X-Ray Analysis</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f2f5f9;
+            margin: 0;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 750px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #17365d;
+        }
+
+        label {
+            display: block;
+            margin-top: 20px;
+            font-weight: bold;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            margin-top: 8px;
+            box-sizing: border-box;
+        }
+
+        button {
+            width: 100%;
+            padding: 13px;
+            margin-top: 25px;
+            background: #1769aa;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        .results {
+            margin-top: 30px;
+        }
+
+        .result-row {
+            padding: 12px;
+            margin: 8px 0;
+            background: #edf4fb;
+            border-radius: 6px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .uploaded-image {
+            display: block;
+            max-width: 100%;
+            max-height: 350px;
+            margin: 20px auto;
+        }
+
+        .notice {
+            margin-top: 25px;
+            font-size: 13px;
+            color: #666;
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>AI Chest X-Ray Analysis</h1>
+
+    <p>
+        Upload a chest X-ray and select a deep learning
+        model to generate prediction scores.
+    </p>
+
+    <form action="/predict" method="POST" enctype="multipart/form-data">
+
+        <label>Select Chest X-Ray Image</label>
+
+        <input
+            type="file"
+            name="xray"
+            accept=".png,.jpg,.jpeg"
+            required
+        >
+
+        <label>Select Deep Learning Model</label>
+
+        <select name="model" required>
+            <option value="CNN">CNN</option>
+            <option value="DenseNet121">DenseNet121</option>
+        </select>
+
+        <button type="submit">
+            Analyze X-Ray
+        </button>
+
+    </form>
+
+    {% if results %}
+
+    <div class="results">
+
+        <h2>Prediction Results</h2>
+
+        <p><strong>Selected Model:</strong> {{ model_name }}</p>
+
+        <img
+            src="{{ url_for('static', filename='uploads/' + image_file) }}"
+            class="uploaded-image"
+            alt="Uploaded X-ray"
+        >
+
+        {% for result in results %}
+
+        <div class="result-row">
+
+            <span>{{ result.disease }}</span>
+
+            <strong>{{ result.score }}%</strong>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+    {% endif %}
+
+    <div class="notice">
+        Educational research prototype only.
+        Results are not medical diagnoses.
+    </div>
+
+</div>
+
+</body>
+</html>

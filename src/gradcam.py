@@ -9,34 +9,69 @@ def generate_gradcam(
     model,
     image_tensor,
     class_index,
-    last_conv_layer_name="conv2d_3"
+    last_conv_layer_name="conv5_block16_concat"
 ):
     """
-    Generate Grad-CAM heatmap for a selected disease.
+    Generate Grad-CAM heatmap for a selected disease
+    using the trained DenseNet121 model.
     """
 
-    grad_model = tf.keras.Model(
-        inputs=model.inputs,
-        outputs=[
-            model.get_layer(last_conv_layer_name).output,
-            model.outputs[0]
-        ]
+    # Access the nested DenseNet121 model
+    base_model = model.get_layer("densenet121")
+
+    # Access the selected convolutional layer
+    target_layer = base_model.get_layer(last_conv_layer_name)
+
+    # Create a feature extractor
+    feature_extractor = tf.keras.Model(
+        inputs=base_model.input,
+        outputs=target_layer.output
     )
 
+    # Get classification head layers
+    global_pool = model.get_layer("global_average_pooling2d")
+    head_bn = model.get_layer("batch_normalization")
+    dense = model.get_layer("dense")
+    dropout = model.get_layer("dropout")
+    output_layer = model.get_layer("dense_1")
+
+    # Calculate gradients
     with tf.GradientTape() as tape:
 
-        conv_outputs, predictions = grad_model(
+        # Extract convolutional features
+        conv_outputs = feature_extractor(
             image_tensor,
             training=False
         )
 
+        # Continue through the remaining DenseNet layers
+        x = base_model.get_layer("bn")(
+            conv_outputs,
+            training=False
+        )
+
+        x = base_model.get_layer("relu")(x)
+
+        # Continue through classification head
+        x = global_pool(x)
+        x = head_bn(x, training=False)
+        x = dense(x)
+        x = dropout(x, training=False)
+
+        predictions = output_layer(x)
+
         class_score = predictions[:, class_index]
 
-    gradients = tape.gradient(class_score, conv_outputs)
+    # Calculate gradients
+    gradients = tape.gradient(
+        class_score,
+        conv_outputs
+    )
 
     if gradients is None:
         raise ValueError("Gradients could not be calculated.")
 
+    # Global average pooling of gradients
     pooled_gradients = tf.reduce_mean(
         gradients,
         axis=(0, 1, 2)
@@ -44,23 +79,26 @@ def generate_gradcam(
 
     conv_outputs = conv_outputs[0]
 
+    # Weighted combination of feature maps
     heatmap = tf.reduce_sum(
         conv_outputs * pooled_gradients,
         axis=-1
     )
 
+    # ReLU activation
     heatmap = tf.maximum(heatmap, 0)
 
     max_value = tf.reduce_max(heatmap)
 
-    if float(max_value) == 0.0:
+    if float(max_value.numpy()) == 0.0:
         raise ValueError("Grad-CAM heatmap is empty.")
 
+    # Normalize heatmap
     heatmap = heatmap / (
         max_value + tf.keras.backend.epsilon()
     )
 
-    return heatmap.numpy(), float(predictions[0, class_index])
+    return heatmap.numpy(), float(predictions[0, class_index].numpy())
 
 
 def create_gradcam_overlay(

@@ -19,6 +19,8 @@ dataset/
 models/*
 !models/best_densenet.keras
 !models/best_cnn.keras
+!models/final_densenet.keras
+!models/final_cnn.keras
 
 # Generated outputs - ignore everything by default
 outputs/*
