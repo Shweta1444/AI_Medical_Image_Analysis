@@ -1,6 +1,5 @@
-
 import tensorflow as tf
-from tensorflow.keras import layers, models
+from keras import layers, models
 
 IMG_SIZE = 224
 NUM_CLASSES = 14
@@ -21,7 +20,13 @@ def build_cnn_model():
         layers.Conv2D(128, (3, 3), activation="relu", padding="same"),
         layers.MaxPooling2D((2, 2)),
 
-        layers.Conv2D(256, (3, 3), activation="relu", padding="same"),
+        layers.Conv2D(
+    256,
+    (3, 3),
+    activation="relu",
+    padding="same",
+    name="last_conv"
+),
         layers.MaxPooling2D((2, 2)),
 
         layers.GlobalAveragePooling2D(),
